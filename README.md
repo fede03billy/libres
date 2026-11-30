@@ -9,7 +9,7 @@ install: Linear's API accepts calls straight from the browser.
 
 ## Use it
 
-1. Open `index.html` in a browser, or host the folder anywhere static (for example GitHub Pages).
+1. Open **https://fede03billy.github.io/libres/**, or open `index.html` from a copy of this repo.
 2. Create a personal API key in Linear → Settings → Account → Security & access.
    It needs read and write access to the teams you refine.
 3. Paste the key, pick what to refine, and type the label to set.
