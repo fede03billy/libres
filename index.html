@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The API key lives in this page: no inline scripts, and it can only talk to Linear. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.linear.app; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>LiBReS · Linear backlog refinement</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="title">LiBReS</div>
+      <div class="subtitle" id="subtitle">Linear backlog refinement, one swipe at a time</div>
+    </div>
+    <div class="stats" id="stats" hidden>
+      <span class="stat"><b id="stat-done">0</b> / <span id="stat-total">0</span></span>
+      <span class="stat add" id="stat-add-wrap">✓ <b id="stat-add">0</b></span>
+      <span class="stat remove" id="stat-remove-wrap">✕ <b id="stat-remove">0</b></span>
+      <button class="sync" id="sync" type="button" disabled>Nothing to save</button>
+    </div>
+    <button class="sync settings-btn" id="settings" type="button">Settings</button>
+  </header>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+
+  <main class="stage" id="stage">
+    <form class="setup" id="setup" autocomplete="off" hidden>
+      <h2>Set up</h2>
+      <label>Linear personal API key
+        <input id="f-key" type="password" placeholder="lin_api_…" spellcheck="false" required>
+        <small>Create one in Linear → Settings → Account → Security &amp; access, with read and write access.
+          It is stored in this browser only and sent only to Linear.</small>
+      </label>
+      <fieldset class="rules">
+        <legend>Which issues</legend>
+        <div class="pair">
+          <label>Teams
+            <input id="f-teams" type="text" placeholder="ENG, OPS" spellcheck="false">
+            <small>Team keys, as in ENG-123.</small>
+          </label>
+          <label>Status
+            <select id="f-state">
+              <option value="backlog">Backlog</option>
+              <option value="unstarted">Todo</option>
+              <option value="backlog,unstarted">Backlog and Todo</option>
+              <option value="triage">Triage</option>
+            </select>
+          </label>
+        </div>
+        <table class="prio">
+          <thead><tr><th>Priority</th><th>Created in the last … days</th></tr></thead>
+          <tbody>
+            <tr><td><label class="check"><input type="checkbox" id="p1"> Urgent</label></td><td><input type="number" id="d1" min="1" placeholder="any age" aria-label="Urgent: created in the last days"></td></tr>
+            <tr><td><label class="check"><input type="checkbox" id="p2"> High</label></td><td><input type="number" id="d2" min="1" placeholder="any age" aria-label="High: created in the last days"></td></tr>
+            <tr><td><label class="check"><input type="checkbox" id="p3"> Medium</label></td><td><input type="number" id="d3" min="1" placeholder="any age" aria-label="Medium: created in the last days"></td></tr>
+            <tr><td><label class="check"><input type="checkbox" id="p4"> Low</label></td><td><input type="number" id="d4" min="1" placeholder="any age" aria-label="Low: created in the last days"></td></tr>
+            <tr><td><label class="check"><input type="checkbox" id="p0"> No priority</label></td><td><input type="number" id="d0" min="1" placeholder="any age" aria-label="No priority: created in the last days"></td></tr>
+          </tbody>
+        </table>
+        <label class="check"><input type="checkbox" id="f-tail"> At the end, the other issues in this status that already have the label</label>
+      </fieldset>
+      <label>Linear views to add (optional), one URL per line
+        <textarea id="f-views" rows="2" placeholder="https://linear.app/acme/view/backlog-high-1a2b3c4d5e6f" spellcheck="false"></textarea>
+        <small>For anything the filter above cannot express. Issues already in the deck are not repeated.</small>
+      </label>
+      <label>Label to set
+        <input id="f-label" type="text" placeholder="next cycle" spellcheck="false" required>
+        <small>Swipe right adds it, swipe left removes it. It must already exist in each team of the issues.</small>
+      </label>
+      <p class="form-err" id="setup-err" role="alert" hidden></p>
+      <div class="setup-actions">
+        <button class="link-btn danger" id="forget" type="button">Forget key</button>
+        <button class="link-btn primary" id="start" type="submit">Start</button>
+      </div>
+    </form>
+    <div class="state-msg" id="loading" hidden>Loading issues…</div>
+    <div id="deck"></div>
+  </main>
+
+  <nav class="controls" id="controls" hidden aria-label="Decision on the issue">
+    <div class="ctl">
+      <button class="round remove" id="btn-remove" type="button" aria-label="Remove label">✕</button>
+      <span class="hint">Out <kbd>←</kbd></span>
+    </div>
+    <div class="ctl small">
+      <button class="round mini" id="btn-undo" type="button" aria-label="Undo last decision" disabled>↺</button>
+      <span class="hint">Undo <kbd>Z</kbd></span>
+    </div>
+    <div class="ctl small">
+      <a class="round mini" id="btn-open" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open in Linear">↗</a>
+      <span class="hint">Open <kbd>O</kbd></span>
+    </div>
+    <div class="ctl">
+      <button class="round add" id="btn-add" type="button" aria-label="Add label">✓</button>
+      <span class="hint">In <kbd>→</kbd></span>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
